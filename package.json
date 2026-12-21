@@ -6,9 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "admin:user": "node --env-file=.env.local scripts/admin-user.mjs",
+    "test": "npx --yes tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -1,0 +1,132 @@
+/* Holiday themes. Self-contained: nothing here edits globals.css, and every rule hangs on
+   [data-holiday] (admin preview) or the [data-holiday-active] marker SiteDocument renders (body:has) or on the decorative classes, so with no
+   active holiday none of it applies and the normal theme is untouched.
+
+   Palette: warm bulb light #ffd98a, pine #1c4a37, thin gold #e3c78a. */
+
+/* ---- Decorative layer: never receives input ------------------------------------------- */
+.holiday-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.holiday-layer, .holiday-layer * { pointer-events: none; user-select: none; }
+.holiday-layer.is-contained { position: absolute; container-type: size; z-index: 1; }
+
+.holiday-glow {
+  position: absolute;
+  top: -10rem;
+  width: min(46rem, 80vw);
+  height: 24rem;
+  background: radial-gradient(closest-side, rgb(255 214 140 / .26), rgb(255 190 110 / .08) 55%, transparent);
+}
+.holiday-glow-left { left: -12rem; }
+.holiday-glow-right { right: -12rem; }
+.is-contained .holiday-glow { width: 70%; }
+
+/* Pine boughs only where the page margins are empty, so they never sit on a button or the logo. */
+.holiday-bough { display: none; position: absolute; top: 1.7rem; width: 15rem; height: auto; }
+.holiday-bough-left { left: 0; }
+.holiday-bough-right { right: 0; transform: scaleX(-1); }
+@media (min-width: 90rem) { .holiday-bough { display: block; } }
+.is-contained .holiday-bough { display: block; top: 0; width: 8.5rem; }
+
+.holiday-bulb { animation: holiday-twinkle 3.2s ease-in-out infinite; }
+.holiday-bulb:nth-of-type(even) { animation-delay: -1.6s; }
+
+.holiday-snow { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.holiday-snow li {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  box-shadow: 0 0 0 1px rgb(110 140 130 / .3), 0 0 6px rgb(255 255 255 / .85);
+  animation: holiday-fall var(--t) linear var(--d) infinite;
+  will-change: transform;
+}
+@media (max-width: 48rem) { .holiday-snow li:nth-child(n + 13) { display: none; } }
+.is-contained .holiday-snow li { animation-name: holiday-fall-box; }
+
+@keyframes holiday-fall {
+  from { transform: translate3d(0, -4vh, 0); }
+  50% { transform: translate3d(var(--sway), 52vh, 0); }
+  to { transform: translate3d(0, 106vh, 0); }
+}
+@keyframes holiday-fall-box {
+  from { transform: translate3d(0, -4cqh, 0); }
+  50% { transform: translate3d(calc(var(--sway) * .5), 52cqh, 0); }
+  to { transform: translate3d(0, 106cqh, 0); }
+}
+@keyframes holiday-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+/* ---- Greeting strip with a string of bulbs --------------------------------------------- */
+.holiday-banner {
+  position: relative;
+  padding: .5rem 1.25rem .95rem;
+  background: linear-gradient(180deg, #10261d, #163528);
+  color: #f6e7c2;
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+.holiday-banner p { margin: 0; text-wrap: balance; }
+.holiday-banner strong { color: #ffe3a3; font-weight: 600; letter-spacing: .01em; }
+.holiday-banner span { opacity: .92; }
+.holiday-banner::before,
+.holiday-banner::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 11px;
+  background-repeat: repeat-x;
+  content: "";
+}
+/* Two interleaved rows of bulbs that breathe in turn. */
+.holiday-banner::before {
+  background-image: radial-gradient(circle at 8px 5px, #ffd98a 0 2.4px, rgb(255 217 138 / .35) 3px, transparent 5.5px);
+  background-size: 48px 11px;
+  animation: holiday-twinkle 3.2s ease-in-out infinite;
+}
+.holiday-banner::after {
+  background-image: radial-gradient(circle at 32px 5px, #ffb866 0 2.4px, rgb(255 184 102 / .35) 3px, transparent 5.5px);
+  background-size: 48px 11px;
+  animation: holiday-twinkle 3.2s ease-in-out -1.6s infinite;
+}
+.holiday-banner { border-bottom: 1px solid #e3c78a66; }
+
+/* ---- Thin gold touches on the site's own pieces ---------------------------------------- */
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .site-header {
+  border-bottom-color: #e3c78a;
+  box-shadow: 0 1px 0 rgb(255 226 160 / .28), 0 .9rem 1.6rem -1.2rem rgb(255 196 110 / .55);
+}
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .brand-mark { filter: drop-shadow(0 0 .35rem rgb(255 214 140 / .6)); }
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .fraction-card,
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .order-summary,
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .sample-assay {
+  border-color: color-mix(in srgb, var(--rule, #dcd6c8) 65%, #d8b46a);
+}
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .fraction-card { box-shadow: 0 1px 0 rgb(227 199 138 / .6) inset, var(--panel-shadow, none); }
+:is([data-holiday="new-year"], body:has([data-holiday-active="new-year"])) .site-footer { border-top-color: #e3c78a; box-shadow: 0 -1px 0 rgb(255 226 160 / .25), 0 -1rem 2rem -1.5rem rgb(255 196 110 / .5); }
+
+/* ---- Accessibility and output ----------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snow { display: none; }
+  .holiday-bulb, .holiday-banner::before, .holiday-banner::after { animation: none; }
+}
+@media (forced-colors: active) {
+  .holiday-layer { display: none; }
+}
+@media print {
+  .holiday-layer, .holiday-banner { display: none; }
+}

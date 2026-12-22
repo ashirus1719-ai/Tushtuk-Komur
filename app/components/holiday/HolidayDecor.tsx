@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { Snowflake } from "lucide-react";
 import type { HolidayPreset } from "@/lib/holidays";
 import NewYear from "./NewYear";
 import "./holiday.css";
@@ -24,7 +25,7 @@ export function HolidayBanner({ title, text }: { title: string; text: string }) 
   return (
     <div className="holiday-banner">
       <p>
-        <strong>{title}</strong>
+        <strong><Snowflake className="holiday-banner-icon" aria-hidden="true" size={16} strokeWidth={1.8} />{title}</strong>
         {text ? <span> {text}</span> : null}
       </p>
     </div>

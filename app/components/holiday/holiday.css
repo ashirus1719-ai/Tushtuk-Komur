@@ -27,16 +27,6 @@
 .holiday-glow-right { right: -12rem; }
 .is-contained .holiday-glow { width: 70%; }
 
-/* Pine boughs only where the page margins are empty, so they never sit on a button or the logo. */
-.holiday-bough { display: none; position: absolute; top: 1.7rem; width: 15rem; height: auto; }
-.holiday-bough-left { left: 0; }
-.holiday-bough-right { right: 0; transform: scaleX(-1); }
-@media (min-width: 90rem) { .holiday-bough { display: block; } }
-.is-contained .holiday-bough { display: block; top: 0; width: 8.5rem; }
-
-.holiday-bulb { animation: holiday-twinkle 3.2s ease-in-out infinite; }
-.holiday-bulb:nth-of-type(even) { animation-delay: -1.6s; }
-
 .holiday-snow { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .holiday-snow li {
   position: absolute;
@@ -81,6 +71,7 @@
 }
 .holiday-banner p { margin: 0; text-wrap: balance; }
 .holiday-banner strong { color: #ffe3a3; font-weight: 600; letter-spacing: .01em; }
+.holiday-banner-icon { display: inline-block; margin-inline-end: .35rem; vertical-align: -.18em; }
 .holiday-banner span { opacity: .92; }
 .holiday-banner::before,
 .holiday-banner::after {
@@ -122,7 +113,7 @@
 /* ---- Accessibility and output ----------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .holiday-snow { display: none; }
-  .holiday-bulb, .holiday-banner::before, .holiday-banner::after { animation: none; }
+  .holiday-banner::before, .holiday-banner::after { animation: none; }
 }
 @media (forced-colors: active) {
   .holiday-layer { display: none; }

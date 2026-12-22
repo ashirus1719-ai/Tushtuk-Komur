@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Mountain } from "lucide-react";
 import SiteHeader from "./SiteHeader";
 import OrderForm from "./OrderForm";
 import MoneyAmount from "./MoneyAmount";
@@ -120,7 +121,7 @@ export default async function Home({ locale }: { locale: Locale }) {
           </ul>
           {site.primaryAssay && (
             <section className="sample-assay" aria-labelledby="sample-title">
-              <h3 id="sample-title">{copy.sampleTitle(site.primaryAssay.name)}</h3>
+              <h3 id="sample-title">{copy.sampleTitle}</h3>
               <p className="mt-1 text-sm text-seam">{site.texts.sampleDescription}</p>
               <SampleAssay assay={site.primaryAssay} locale={locale} />
             </section>
@@ -167,7 +168,7 @@ export default async function Home({ locale }: { locale: Locale }) {
 
       <footer className="site-footer">
         <div className="site-width footer-layout">
-          <p className="brand-name"><span className="brand-mark" aria-hidden="true" />Түштүк көмүр</p>
+          <p className="brand-name"><Mountain className="brand-mark" aria-hidden="true" strokeWidth={1.65} />Түштүк көмүр</p>
           {hasContacts && (
             <p className="footer-contacts">
               {phone && <a href={phone.href}>{copy.phone}: {phone.text}</a>}

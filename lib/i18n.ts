@@ -2,14 +2,14 @@ export const messages = {
   ru: {
     title: "Түштүк көмүр — уголь с юга Кыргызстана",
     description: "Фракции угля 0–50 и 0–300 мм. Доставка по Кыргызстану и поставки в Узбекистан до границы.",
-    sections: "Разделы", catalogLink: "Фракции", exportLink: "Экспорт", order: "Заказать",
+    sections: "Разделы", catalogLink: "Фракции", exportLink: "Экспорт", order: "Заказать", language: "Язык сайта",
     hero: "Уголь с юга Кыргызстана",
     heroDescription: "Фракции 0–50 и 0–300 мм. Доставка по Кыргызстану и поставки в Узбекистан до границы.",
     orderCoal: "Заказать уголь", exportTerms: "Условия экспорта", catalog: "Фракции угля",
     catalogMinimums: (kg: number, uz: number) => `По Кыргызстану — от ${kg} тонн. На экспорт в Узбекистан — от ${uz} тонн.`,
     domesticDelivery: "С доставкой по Кыргызстану", exportDelivery: "Узбекистан, DAF до границы",
     orderFraction: (size: string) => `Заказать фракцию ${size}`,
-    sampleTitle: (name: string) => `Анализ образца «${name}»`,
+    sampleTitle: "Анализ образца угля",
     fractionUseSmall: "Для заводов и умных печей.",
     fractionUseLarge: "Для обычных печей и известковых заводов.",
     sampleDescription: "Для обеих фракций приведён анализ одного образца.",
@@ -50,14 +50,14 @@ export const messages = {
   ky: {
     title: "Түштүк көмүр — Кыргызстандын түштүгүнөн көмүр",
     description: "Көмүрдүн 0–50 жана 0–300 мм фракциялары. Кыргызстан боюнча жана Өзбекстандын чек арасына чейин жеткиребиз.",
-    sections: "Бөлүмдөр", catalogLink: "Фракциялар", exportLink: "Экспорт", order: "Буйрутма берүү",
+    sections: "Бөлүмдөр", catalogLink: "Фракциялар", exportLink: "Экспорт", order: "Буйрутма берүү", language: "Сайттын тили",
     hero: "Кыргызстандын түштүгүнөн көмүр",
     heroDescription: "0–50 жана 0–300 мм фракциялар. Кыргызстан боюнча жана Өзбекстандын чек арасына чейин жеткиребиз.",
     orderCoal: "Көмүргө буйрутма берүү", exportTerms: "Экспорт шарттары", catalog: "Көмүр фракциялары",
     catalogMinimums: (kg: number, uz: number) => `Кыргызстан боюнча — ${kg} тоннадан. Өзбекстанга экспорт — ${uz} тоннадан.`,
     domesticDelivery: "Кыргызстан боюнча жеткирүү менен", exportDelivery: "Өзбекстан, чек арага чейин (DAF)",
     orderFraction: (size: string) => `${size} фракциясына буйрутма берүү`,
-    sampleTitle: (name: string) => `«${name}» үлгүсүнүн анализи`,
+    sampleTitle: "Көмүр үлгүсүнүн анализи",
     fractionUseSmall: "Заводдор жана акылдуу мештер үчүн.",
     fractionUseLarge: "Кадимки мештер жана акиташ заводдору үчүн.",
     sampleDescription: "Эки фракция үчүн тең бир үлгүнүн лабораториялык анализи көрсөтүлгөн.",
@@ -100,7 +100,6 @@ export const messages = {
 export type Locale = keyof typeof messages;
 
 export const homePaths = { ru: "/", ky: "/ky" } as const;
-export const oppositeLocale = { ru: "ky", ky: "ru" } as const;
 
 export function orderPath(locale: Locale, publicId: string) {
   return `${locale === "ky" ? homePaths.ky : ""}/order/${publicId}`;

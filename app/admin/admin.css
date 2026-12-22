@@ -51,6 +51,8 @@ details.card[open] > summary { margin-bottom: .8rem; }
   width: 100%; min-height: 2.9rem; padding: .5rem .7rem; border: 1px solid #8a9489; border-radius: .55rem; background: #fff; color: inherit; font: inherit;
 }
 .field textarea { min-height: 5.5rem; resize: vertical; }
+.field select { border-color: var(--a-line); border-radius: var(--a-radius); background: var(--a-card); color: var(--a-ink); }
+.field select:hover { border-color: var(--a-green); }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--a-danger); background: #fff6f4; }
 .field input::placeholder, .field textarea::placeholder { color: #8a9489; opacity: 1; }
 .field-hint { margin: 0; color: var(--a-muted); font-size: .8rem; }

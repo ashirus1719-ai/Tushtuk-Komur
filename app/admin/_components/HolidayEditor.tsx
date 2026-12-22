@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HOLIDAY_PRESETS, HOLIDAY_PRESET_IDS, type HolidayPreset } from "@/lib/holidays";
+import StyledSelect from "@/app/components/StyledSelect";
 import { saveHoliday } from "../actions/holidays";
 import { ActionForm, Check, Field, Submit } from "./forms";
 import HolidayPreview from "./HolidayPreview";
@@ -38,9 +39,9 @@ export default function HolidayEditor({ initial }: { initial: EditorValues }) {
         <Field name="name" label="Название события (для себя)" defaultValue={initial.name} required maxLength={80} />
         <label className="field">
           <span className="label-text">Пресет</span>
-          <select name="preset" value={preset} onChange={(event) => setPreset(event.target.value as HolidayPreset)}>
+          <StyledSelect name="preset" value={preset} onChange={(event) => setPreset(event.target.value as HolidayPreset)}>
             {HOLIDAY_PRESET_IDS.map((id) => <option key={id} value={id}>{HOLIDAY_PRESETS[id].label}</option>)}
-          </select>
+          </StyledSelect>
           <span className="field-hint">{HOLIDAY_PRESETS[preset].description}</span>
         </label>
         <div className="row">

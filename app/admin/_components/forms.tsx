@@ -3,6 +3,7 @@
 import { createContext, useActionState, useContext, useEffect, useId, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { IDLE, type ActionState } from "@/lib/admin/form";
+import StyledSelect from "@/app/components/StyledSelect";
 
 const ErrorsContext = createContext<Record<string, string>>({});
 
@@ -115,9 +116,9 @@ export function Select({ name, label, defaultValue, options, hint }: {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <select id={id} name={name} defaultValue={defaultValue} aria-invalid={errors[name] ? true : undefined}>
+      <StyledSelect id={id} name={name} defaultValue={defaultValue} aria-invalid={errors[name] ? true : undefined}>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      </StyledSelect>
       {hint && <p className="field-hint">{hint}</p>}
       {errors[name] && <p className="field-error">{errors[name]}</p>}
     </div>

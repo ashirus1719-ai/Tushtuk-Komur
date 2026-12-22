@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { homePaths, messages, orderPath, type Locale } from "@/lib/i18n";
+import StyledSelect from "./StyledSelect";
 
 export default function LanguageSelect({ locale, publicId }: { locale: Locale; publicId?: string }) {
   const router = useRouter();
@@ -14,18 +15,16 @@ export default function LanguageSelect({ locale, publicId }: { locale: Locale; p
   }
 
   return (
-    <div className="language-select">
-      <Globe className="language-select-icon" aria-hidden="true" size={16} strokeWidth={1.8} />
-      <select
-        key={locale}
-        aria-label={messages[locale].language}
-        defaultValue={locale}
-        onChange={(event) => changeLanguage(event.target.value)}
-      >
-        <option value="ru" lang="ru">Русский</option>
-        <option value="ky" lang="ky">Кыргызча</option>
-      </select>
-      <ChevronDown className="language-select-arrow" aria-hidden="true" size={14} strokeWidth={1.8} />
-    </div>
+    <StyledSelect
+      key={locale}
+      wrapperClassName="language-select"
+      leadingIcon={<Globe className="language-select-icon" aria-hidden="true" size={16} strokeWidth={1.8} />}
+      aria-label={messages[locale].language}
+      defaultValue={locale}
+      onChange={(event) => changeLanguage(event.target.value)}
+    >
+      <option value="ru" lang="ru">Русский</option>
+      <option value="ky" lang="ky">Кыргызча</option>
+    </StyledSelect>
   );
 }

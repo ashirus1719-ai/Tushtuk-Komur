@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import { findDestination, findFraction, type Catalog, type CatalogDestination } from "@/lib/catalog";
 import { formatMoney, quote } from "@/lib/pricing";
 import { messages, orderPath, type Locale } from "@/lib/i18n";
+import { normalizeOrderPhone, orderPhoneInput } from "@/lib/order-phone";
 import MoneyAmount from "./MoneyAmount";
+import StyledSelect from "./StyledSelect";
 
 const field =
   "order-field";
@@ -43,12 +45,18 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
   const [tons, setTons] = useState(String(initialDestination.minTons));
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const destination = findDestination(catalog, destinationCode) ?? catalog.destinations[0];
   const q = quote(catalog, fraction, destination.code, Number(tons));
   const quantityError = copy.invalidQuantity(destination.minTons);
+  const exportOrder = destination.code === "UZ";
+  const contactPhone = normalizeOrderPhone(phone, destination.code);
+  const phoneError = phoneTouched && !contactPhone
+    ? (exportOrder ? copy.exportPhoneError : copy.errors.phone)
+    : "";
 
   function changeDestination(code: string) {
     const next = findDestination(catalog, code);
@@ -61,13 +69,15 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || !q.ok) return;
+    setPhoneTouched(true);
+    if (!contactPhone) return;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fraction, destination: destination.code, tons: Number(tons), name, phone, locale, expectedUnit: q.unit }),
+        body: JSON.stringify({ fraction, destination: destination.code, tons: Number(tons), name, phone: contactPhone, locale, expectedUnit: q.unit }),
       });
       const result = await response.json().catch(() => ({}));
       if (response.ok && typeof result.publicId === "string") {
@@ -89,7 +99,8 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
         return;
       }
       const errors: Readonly<Partial<Record<string, string>>> = copy.errors;
-      setError(result.error === "quantity" ? quantityError : errors[result.error] ?? copy.orderFailed);
+      const validationError = result.error === "phone" && exportOrder ? copy.exportPhoneError : errors[result.error];
+      setError(result.error === "quantity" ? quantityError : validationError ?? copy.orderFailed);
     } catch {
       setError(copy.orderFailed);
     } finally {
@@ -102,19 +113,19 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="font-semibold">{copy.fraction}</span>
-          <select className={field} value={fraction} onChange={(e) => setFraction(e.target.value)}>
+          <StyledSelect wrapperClassName="order-select" className={field} value={fraction} onChange={(e) => setFraction(e.target.value)}>
             {catalog.fractions.map((f) => (
               <option key={f.code} value={f.code}>{f.size}</option>
             ))}
-          </select>
+          </StyledSelect>
         </label>
         <label className="block">
           <span className="font-semibold">{copy.destination}</span>
-          <select className={field} value={destination.code} onChange={(e) => changeDestination(e.target.value)}>
+          <StyledSelect wrapperClassName="order-select" className={field} value={destination.code} onChange={(e) => changeDestination(e.target.value)}>
             {catalog.destinations.map((item) => (
               <option key={item.code} value={item.code}>{item.name} — {item.terms}</option>
             ))}
-          </select>
+          </StyledSelect>
         </label>
         <label className="block">
           <span className="font-semibold">{copy.quantityInput}</span>
@@ -127,7 +138,34 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
         </label>
         <label className="block sm:col-span-2">
           <span className="font-semibold">{copy.phone}</span>
-          <input className={field} type="tel" autoComplete="tel" maxLength={40} placeholder="+996 555 123 456" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          <input
+            className={field}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={40}
+            placeholder="+996 555 123 456"
+            value={phone}
+            onChange={(event) => {
+              const raw = event.target.value;
+              const plus = raw.indexOf("+");
+              // A digit typed before the full existing number belongs after it, not inside the country code.
+              const input = plus > 0 && raw.slice(plus) === phone
+                ? phone + raw.slice(0, plus)
+                : raw;
+              const next = orderPhoneInput(input);
+              setPhone(next === "+996" && phone.length > next.length ? "" : next);
+            }}
+            onBlur={() => { if (phone) setPhoneTouched(true); }}
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError || exportOrder ? "order-phone-hint" : undefined}
+            required
+          />
+          {(phoneError || exportOrder) && (
+            <span id="order-phone-hint" className={`mt-1 block text-sm ${phoneError ? "text-danger" : "text-seam"}`} aria-live="polite">
+              {phoneError || copy.exportPhoneHint}
+            </span>
+          )}
         </label>
       </div>
 

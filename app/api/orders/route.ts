@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { loadOrderingCatalog } from "@/lib/catalog-store";
 import { activeCheckoutProvider } from "@/lib/payments/config";
+import { normalizeOrderPhone } from "@/lib/order-phone";
 import { quote } from "@/lib/pricing";
 
 // POST { fraction, destination, tons, name, phone, locale?, expectedUnit? } -> { publicId }
@@ -14,18 +15,15 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== "object") return NextResponse.json({ error: "fraction" }, { status: 400 });
 
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const fraction = typeof body.fraction === "string" ? body.fraction : "";
     const destination = typeof body.destination === "string" ? body.destination : "";
+    const phone = typeof body.phone === "string" ? normalizeOrderPhone(body.phone, destination) : null;
     const tons = typeof body.tons === "number" ? body.tons : Number.NaN;
     const locale = body.locale === "ky" ? "ky" : "ru";
     const expectedUnit = typeof body.expectedUnit === "number" ? body.expectedUnit : null;
 
     if (name.length < 2 || name.length > 80) return NextResponse.json({ error: "name" }, { status: 400 });
-    const digits = phone.replace(/\D/g, "");
-    if (phone.length > 40 || !/^[+\d][\d\s()+-]*$/.test(phone) || digits.length < 9 || digits.length > 15) {
-      return NextResponse.json({ error: "phone" }, { status: 400 });
-    }
+    if (!phone) return NextResponse.json({ error: "phone" }, { status: 400 });
 
     const { catalog, migrated } = await loadOrderingCatalog(locale);
     const q = quote(catalog, fraction, destination, tons);

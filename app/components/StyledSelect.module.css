@@ -1,0 +1,32 @@
+.control {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  color: var(--seam, var(--a-muted));
+}
+
+.control > .input {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  padding-inline-end: var(--select-end-padding, 2.35rem);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.input option {
+  background-color: var(--paper, var(--a-card));
+  color: var(--forest, var(--a-ink));
+}
+
+.arrow {
+  position: absolute;
+  inset-inline-end: var(--select-arrow-inset, .8rem);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .control > .input { appearance: auto; padding-inline-end: .65rem; }
+  .arrow { display: none; }
+}

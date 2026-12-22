@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HOLIDAY_PRESETS, HOLIDAY_PRESET_IDS, type HolidayPreset } from "@/lib/holidays";
 import StyledSelect from "@/app/components/StyledSelect";
 import { saveHoliday } from "../actions/holidays";
@@ -24,6 +24,7 @@ export type EditorValues = {
 // Create or edit one event. The preview beside the form updates as you type and is the same
 // markup the site uses, in both languages.
 export default function HolidayEditor({ initial }: { initial: EditorValues }) {
+  const presetId = useId();
   const [preset, setPreset] = useState(initial.preset);
   const [titleRu, setTitleRu] = useState(initial.titleRu);
   const [titleKy, setTitleKy] = useState(initial.titleKy);
@@ -37,13 +38,19 @@ export default function HolidayEditor({ initial }: { initial: EditorValues }) {
       <ActionForm action={saveHoliday} className="card stack" resetOnSuccess={initial.id === null}>
         {initial.id !== null && <input type="hidden" name="id" value={initial.id} />}
         <Field name="name" label="Название события (для себя)" defaultValue={initial.name} required maxLength={80} />
-        <label className="field">
-          <span className="label-text">Пресет</span>
-          <StyledSelect name="preset" value={preset} onChange={(event) => setPreset(event.target.value as HolidayPreset)}>
-            {HOLIDAY_PRESET_IDS.map((id) => <option key={id} value={id}>{HOLIDAY_PRESETS[id].label}</option>)}
-          </StyledSelect>
-          <span className="field-hint">{HOLIDAY_PRESETS[preset].description}</span>
-        </label>
+        <div className="field">
+          <label htmlFor={presetId}>Пресет</label>
+          <StyledSelect
+            id={presetId}
+            name="preset"
+            label="Пресет"
+            describedBy={`${presetId}-hint`}
+            value={preset}
+            onValueChange={(value) => setPreset(value as HolidayPreset)}
+            options={HOLIDAY_PRESET_IDS.map((id) => ({ value: id, label: HOLIDAY_PRESETS[id].label }))}
+          />
+          <span className="field-hint" id={`${presetId}-hint`}>{HOLIDAY_PRESETS[preset].description}</span>
+        </div>
         <div className="row">
           <Field name="titleRu" label="Заголовок (рус)" value={titleRu} onValueChange={setTitleRu} required maxLength={100} />
           <Field name="titleKy" label="Заголовок (кырг)" value={titleKy} onValueChange={setTitleKy} required maxLength={100} />

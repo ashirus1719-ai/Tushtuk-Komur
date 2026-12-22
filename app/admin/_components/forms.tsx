@@ -116,11 +116,17 @@ export function Select({ name, label, defaultValue, options, hint }: {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <StyledSelect id={id} name={name} defaultValue={defaultValue} aria-invalid={errors[name] ? true : undefined}>
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </StyledSelect>
-      {hint && <p className="field-hint">{hint}</p>}
-      {errors[name] && <p className="field-error">{errors[name]}</p>}
+      <StyledSelect
+        id={id}
+        name={name}
+        label={label}
+        defaultValue={defaultValue}
+        invalid={Boolean(errors[name])}
+        describedBy={errors[name] ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        options={options}
+      />
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
+      {errors[name] && <p id={`${id}-error`} className="field-error">{errors[name]}</p>}
     </div>
   );
 }

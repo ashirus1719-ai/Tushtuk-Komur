@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { findDestination, findFraction, type Catalog, type CatalogDestination } from "@/lib/catalog";
 import { formatMoney, quote } from "@/lib/pricing";
 import { messages, orderPath, type Locale } from "@/lib/i18n";
@@ -37,6 +37,8 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
   initialCatalog: Catalog; initialFraction: string; initialDestination: CatalogDestination; locale: Locale;
 }) {
   const router = useRouter();
+  const fractionId = useId();
+  const destinationId = useId();
   const copy = messages[locale];
   // Replaced by the server's fresh prices if they changed while the form was open.
   const [catalog, setCatalog] = useState(initialCatalog);
@@ -111,22 +113,28 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
   return (
     <form onSubmit={submit} className="order-form">
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="font-semibold">{copy.fraction}</span>
-          <StyledSelect wrapperClassName="order-select" className={field} value={fraction} onChange={(e) => setFraction(e.target.value)}>
-            {catalog.fractions.map((f) => (
-              <option key={f.code} value={f.code}>{f.size}</option>
-            ))}
-          </StyledSelect>
-        </label>
-        <label className="block">
-          <span className="font-semibold">{copy.destination}</span>
-          <StyledSelect wrapperClassName="order-select" className={field} value={destination.code} onChange={(e) => changeDestination(e.target.value)}>
-            {catalog.destinations.map((item) => (
-              <option key={item.code} value={item.code}>{item.name} — {item.terms}</option>
-            ))}
-          </StyledSelect>
-        </label>
+        <div className="min-w-0">
+          <label className="font-semibold" htmlFor={fractionId}>{copy.fraction}</label>
+          <StyledSelect
+            id={fractionId}
+            label={copy.fraction}
+            wrapperClassName="order-select"
+            value={fraction}
+            onValueChange={setFraction}
+            options={catalog.fractions.map((item) => ({ value: item.code, label: item.size }))}
+          />
+        </div>
+        <div className="min-w-0">
+          <label className="font-semibold" htmlFor={destinationId}>{copy.destination}</label>
+          <StyledSelect
+            id={destinationId}
+            label={copy.destination}
+            wrapperClassName="order-select"
+            value={destination.code}
+            onValueChange={changeDestination}
+            options={catalog.destinations.map((item) => ({ value: item.code, label: `${item.name} — ${item.terms}` }))}
+          />
+        </div>
         <label className="block">
           <span className="font-semibold">{copy.quantityInput}</span>
           <input className={field} type="number" inputMode="decimal" min={destination.minTons} step="0.01" value={tons} onChange={(e) => setTons(e.target.value)} required />

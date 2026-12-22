@@ -16,15 +16,12 @@ export default function LanguageSelect({ locale, publicId }: { locale: Locale; p
 
   return (
     <StyledSelect
-      key={locale}
       wrapperClassName="language-select"
-      leadingIcon={<Globe className="language-select-icon" aria-hidden="true" size={16} strokeWidth={1.8} />}
-      aria-label={messages[locale].language}
-      defaultValue={locale}
-      onChange={(event) => changeLanguage(event.target.value)}
-    >
-      <option value="ru" lang="ru">Русский</option>
-      <option value="ky" lang="ky">Кыргызча</option>
-    </StyledSelect>
+      leadingIcon={<Globe aria-hidden="true" size={16} strokeWidth={1.8} />}
+      label={messages[locale].language}
+      value={locale}
+      onValueChange={changeLanguage}
+      options={[{ value: "ru", lang: "ru", label: "Русский" }, { value: "ky", lang: "ky", label: "Кыргызча" }]}
+    />
   );
 }

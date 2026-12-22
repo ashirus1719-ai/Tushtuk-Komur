@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/content", label: "Тексты и фото" },
   { href: "/admin/contacts", label: "Контакты" },
   { href: "/admin/holidays", label: "Праздники" },
+  { href: "/admin/payment-tests", label: "Тест Finik" },
 ] as const;
 
 export default function AdminNav() {

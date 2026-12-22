@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { homePaths, messages, type Locale } from "@/lib/i18n";
 import { getActiveHoliday } from "@/lib/holidays-store";
 import { HolidayBanner, HolidayDecor } from "./holiday/HolidayDecor";
+import PaymentTestShortcut from "./PaymentTestShortcut";
 import "../globals.css";
 
 // "cyrillic-ext" carries the Kyrgyz letters ү, ө, ң.
@@ -47,6 +48,7 @@ export default function SiteDocument({ children, locale }: { children: ReactNode
   return (
     <html lang={locale} className={`${golos.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <PaymentTestShortcut />
         <Suspense fallback={null}>
           <HolidayLayers locale={locale} />
         </Suspense>

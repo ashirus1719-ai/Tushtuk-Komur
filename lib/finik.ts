@@ -23,11 +23,13 @@ ZwIDAQAB
 -----END PUBLIC KEY-----`;
 
 const environment = process.env.FINIK_ENV?.trim();
-const isProduction = environment === "prod";
-export const finikPaymentProviderId = isProduction ? "finik-prod" : "finik-beta";
-const apiHost = isProduction ? "api.acquiring.averspay.kg" : "beta.api.acquiring.averspay.kg";
-const apiUrl = `https://${apiHost}/v1/payment`;
-const defaultCheckoutOrigin = isProduction ? "https://qr.finik.kg" : "https://beta.qr.finik.kg";
+type FinikEnvironment = "prod" | "beta";
+export const finikPaymentProviderId = environment === "prod" ? "finik-prod" : "finik-beta";
+export const FINIK_TEST_PATH = "/admin/payment-tests";
+const FINIK_ENVIRONMENTS = {
+  prod: { apiHost: "api.acquiring.averspay.kg", checkoutOrigin: "https://qr.finik.kg" },
+  beta: { apiHost: "beta.api.acquiring.averspay.kg", checkoutOrigin: "https://beta.qr.finik.kg" },
+} as const;
 
 type RequestData = {
   httpMethod: string;
@@ -71,14 +73,48 @@ function publicAppUrl() {
 
 export function finikProvider(): CheckoutProvider | null {
   if (environment !== "prod" && environment !== "beta") return null;
-  const apiKey = process.env.FINIK_API_KEY?.trim();
-  const accountId = process.env.FINIK_ACCOUNT_ID?.trim();
-  const privateKey = process.env.FINIK_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
+  return makeFinikProvider({
+    environment,
+    apiKey: process.env.FINIK_API_KEY,
+    accountId: process.env.FINIK_ACCOUNT_ID,
+    privateKey: process.env.FINIK_PRIVATE_KEY,
+    checkoutOrigin: process.env.FINIK_CHECKOUT_ORIGIN,
+    returnPath: (input) => `${orderPath(input.locale, input.orderId)}?payment=return`,
+    webhookPath: "/api/finik/webhook",
+  });
+}
+
+export function finikTestProvider(): CheckoutProvider | null {
+  return makeFinikProvider({
+    environment: "beta",
+    apiKey: process.env.FINIK_TEST_API_KEY,
+    accountId: process.env.FINIK_TEST_ACCOUNT_ID,
+    privateKey: process.env.FINIK_TEST_PRIVATE_KEY,
+    returnPath: (input) => `${FINIK_TEST_PATH}?payment=${input.paymentId}`,
+    webhookPath: "/api/finik/test-webhook",
+  });
+}
+
+type FinikSettings = {
+  environment: FinikEnvironment;
+  apiKey?: string;
+  accountId?: string;
+  privateKey?: string;
+  checkoutOrigin?: string;
+  returnPath: (input: CheckoutRequest) => string;
+  webhookPath: string;
+};
+
+function makeFinikProvider(settings: FinikSettings): CheckoutProvider | null {
+  const apiKey = settings.apiKey?.trim();
+  const accountId = settings.accountId?.trim();
+  const privateKey = settings.privateKey?.replace(/\\n/g, "\n").trim();
   if (!apiKey || !accountId || !privateKey) return null;
+  const endpoint = FINIK_ENVIRONMENTS[settings.environment];
   let origin: string;
   let baseUrl: string;
   try {
-    origin = new URL(process.env.FINIK_CHECKOUT_ORIGIN ?? defaultCheckoutOrigin).origin;
+    origin = new URL(settings.checkoutOrigin ?? endpoint.checkoutOrigin).origin;
     validateCheckoutUrl(origin, origin);
     baseUrl = publicAppUrl();
   } catch {
@@ -86,14 +122,24 @@ export function finikProvider(): CheckoutProvider | null {
   }
   const checkoutUrl = (value: string) => validateCheckoutUrl(value, origin);
   return {
-    id: finikPaymentProviderId,
+    id: `finik-${settings.environment}`,
     currencies: ["KGS"],
     checkoutUrl,
-    createCheckout: async (input) => checkoutUrl(await createFinikPayment(input, baseUrl, apiKey, accountId, privateKey)),
+    createCheckout: async (input) => checkoutUrl(await createFinikPayment(input, {
+      apiHost: endpoint.apiHost,
+      apiKey,
+      accountId,
+      privateKey,
+      returnUrl: baseUrl + settings.returnPath(input),
+      webhookUrl: baseUrl + settings.webhookPath,
+    })),
   };
 }
 
-async function createFinikPayment(input: CheckoutRequest, baseUrl: string, apiKey: string, accountId: string, privateKey: string) {
+async function createFinikPayment(input: CheckoutRequest, config: {
+  apiHost: string; apiKey: string; accountId: string; privateKey: string; returnUrl: string; webhookUrl: string;
+}) {
+  const { apiHost, apiKey, accountId, privateKey, returnUrl, webhookUrl } = config;
   if (input.currency !== "KGS" || !Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0) {
     throw new Error("Invalid Finik currency or payment amount");
   }
@@ -105,13 +151,13 @@ async function createFinikPayment(input: CheckoutRequest, baseUrl: string, apiKe
     CardType: "FINIK_QR",
     Currency: "KGS",
     PaymentId: input.paymentId,
-    RedirectUrl: `${baseUrl}${orderPath(input.locale, input.orderId)}?payment=return`,
+    RedirectUrl: returnUrl,
     Lang: input.locale,
     Data: {
       accountId,
       name_en: "Tushtuk Komur",
       description: input.locale === "ky" ? "Түштүк көмүр буйрутмасын төлөө" : "Оплата заказа «Түштүк көмүр»",
-      webhookUrl: `${baseUrl}/api/finik/webhook`,
+      webhookUrl,
       endDate: input.expiresAt,
     },
   };
@@ -130,7 +176,7 @@ async function createFinikPayment(input: CheckoutRequest, baseUrl: string, apiKe
   signer.update(canonicalize(signedData));
   headers.signature = signer.sign(privateKey, "base64");
 
-  const response = await fetch(apiUrl, { method: "POST", headers, body: JSON.stringify(body), redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  const response = await fetch(`https://${apiHost}${path}`, { method: "POST", headers, body: JSON.stringify(body), redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10_000) });
   const location = response.headers.get("location");
   if (response.status === 302 && location) {
     return location;
@@ -158,7 +204,7 @@ export function verifyFinikWebhook(input: {
   body: Record<string, unknown>;
   path: string;
   queryStringParameters?: Record<string, string>;
-}) {
+}, targetEnvironment = environment) {
   const requestData: RequestData = {
     httpMethod: "POST",
     path: input.path,
@@ -168,5 +214,5 @@ export function verifyFinikWebhook(input: {
   };
   const verifier = createVerify("SHA256");
   verifier.update(canonicalize(requestData));
-  return verifier.verify(isProduction ? PRODUCTION_PUBLIC_KEY : BETA_PUBLIC_KEY, input.signature, "base64");
+  return verifier.verify(targetEnvironment === "prod" ? PRODUCTION_PUBLIC_KEY : BETA_PUBLIC_KEY, input.signature, "base64");
 }

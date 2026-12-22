@@ -27,6 +27,7 @@ const isProduction = environment === "prod";
 export const finikPaymentProviderId = isProduction ? "finik-prod" : "finik-beta";
 const apiHost = isProduction ? "api.acquiring.averspay.kg" : "beta.api.acquiring.averspay.kg";
 const apiUrl = `https://${apiHost}/v1/payment`;
+const defaultCheckoutOrigin = isProduction ? "https://qr.finik.kg" : "https://beta.qr.finik.kg";
 
 type RequestData = {
   httpMethod: string;
@@ -77,7 +78,7 @@ export function finikProvider(): CheckoutProvider | null {
   let origin: string;
   let baseUrl: string;
   try {
-    origin = new URL(process.env.FINIK_CHECKOUT_ORIGIN ?? "https://qr.finik").origin;
+    origin = new URL(process.env.FINIK_CHECKOUT_ORIGIN ?? defaultCheckoutOrigin).origin;
     validateCheckoutUrl(origin, origin);
     baseUrl = publicAppUrl();
   } catch {

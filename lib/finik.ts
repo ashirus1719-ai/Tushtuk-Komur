@@ -85,13 +85,17 @@ export function finikProvider(): CheckoutProvider | null {
 }
 
 export function finikTestProvider(): CheckoutProvider | null {
+  if (environment !== "prod" || process.env.PAYMENT_PROVIDER !== "finik" ||
+      process.env.PAYMENTS_ENABLED !== "true") return null;
   return makeFinikProvider({
-    environment: "beta",
-    apiKey: process.env.FINIK_TEST_API_KEY,
-    accountId: process.env.FINIK_TEST_ACCOUNT_ID,
-    privateKey: process.env.FINIK_TEST_PRIVATE_KEY,
+    environment,
+    apiKey: process.env.FINIK_API_KEY,
+    accountId: process.env.FINIK_ACCOUNT_ID,
+    privateKey: process.env.FINIK_PRIVATE_KEY,
+    checkoutOrigin: process.env.FINIK_CHECKOUT_ORIGIN,
     returnPath: (input) => `${FINIK_TEST_PATH}?payment=${input.paymentId}`,
     webhookPath: "/api/finik/test-webhook",
+    description: "Контрольный платёж «Түштүк көмүр»",
   });
 }
 
@@ -103,6 +107,7 @@ type FinikSettings = {
   checkoutOrigin?: string;
   returnPath: (input: CheckoutRequest) => string;
   webhookPath: string;
+  description?: string;
 };
 
 function makeFinikProvider(settings: FinikSettings): CheckoutProvider | null {
@@ -132,12 +137,14 @@ function makeFinikProvider(settings: FinikSettings): CheckoutProvider | null {
       privateKey,
       returnUrl: baseUrl + settings.returnPath(input),
       webhookUrl: baseUrl + settings.webhookPath,
+      description: settings.description,
     })),
   };
 }
 
 async function createFinikPayment(input: CheckoutRequest, config: {
   apiHost: string; apiKey: string; accountId: string; privateKey: string; returnUrl: string; webhookUrl: string;
+  description?: string;
 }) {
   const { apiHost, apiKey, accountId, privateKey, returnUrl, webhookUrl } = config;
   if (input.currency !== "KGS" || !Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0) {
@@ -156,7 +163,7 @@ async function createFinikPayment(input: CheckoutRequest, config: {
     Data: {
       accountId,
       name_en: "Tushtuk Komur",
-      description: input.locale === "ky" ? "Түштүк көмүр буйрутмасын төлөө" : "Оплата заказа «Түштүк көмүр»",
+      description: config.description ?? (input.locale === "ky" ? "Түштүк көмүр буйрутмасын төлөө" : "Оплата заказа «Түштүк көмүр»"),
       webhookUrl,
       endDate: input.expiresAt,
     },

@@ -12,7 +12,7 @@ test("Finik test amounts preserve hundredths without accepting invalid values", 
   assert.equal(finikAmountMinor("21474836.48"), null);
 });
 
-test("admin Finik checkout requires separate credentials and uses the Beta gateway", async (t) => {
+test("admin control checkout uses the enabled production gateway and a separate callback", async (t) => {
   const keys = generateKeyPairSync("rsa", {
     modulusLength: 2048,
     publicKeyEncoding: { type: "spki", format: "pem" },
@@ -23,9 +23,9 @@ test("admin Finik checkout requires separate credentials and uses the Beta gatew
     FINIK_API_KEY: "live-test-fixture",
     FINIK_ACCOUNT_ID: "live-account-fixture",
     FINIK_PRIVATE_KEY: keys.privateKey,
-    FINIK_TEST_API_KEY: undefined,
-    FINIK_TEST_ACCOUNT_ID: undefined,
-    FINIK_TEST_PRIVATE_KEY: undefined,
+    FINIK_CHECKOUT_ORIGIN: undefined,
+    PAYMENT_PROVIDER: "finik",
+    PAYMENTS_ENABLED: "false",
     VERCEL_PROJECT_PRODUCTION_URL: "example.com",
   };
   const previous = Object.entries(settings).map(([key]) => [key, process.env[key]] as const);
@@ -41,18 +41,16 @@ test("admin Finik checkout requires separate credentials and uses the Beta gatew
   }
   const { finikTestProvider } = await import("../lib/finik");
   assert.equal(finikTestProvider(), null);
-  process.env.FINIK_TEST_API_KEY = "sandbox-key";
-  process.env.FINIK_TEST_ACCOUNT_ID = "sandbox-account";
-  process.env.FINIK_TEST_PRIVATE_KEY = keys.privateKey;
+  process.env.PAYMENTS_ENABLED = "true";
   const provider = finikTestProvider();
   assert.ok(provider);
 
-  const url = "https://beta.qr.finik.kg/#checkout-test";
+  const url = "https://qr.finik.kg/#checkout-test";
   t.mock.method(globalThis, "fetch", async (endpoint: string, init: RequestInit) => {
     const payload = JSON.parse(String(init.body));
-    assert.equal(endpoint, "https://beta.api.acquiring.averspay.kg/v1/payment");
-    assert.equal(new Headers(init.headers).get("x-api-key"), "sandbox-key");
-    assert.equal(payload.Data.accountId, "sandbox-account");
+    assert.equal(endpoint, "https://api.acquiring.averspay.kg/v1/payment");
+    assert.equal(new Headers(init.headers).get("x-api-key"), "live-test-fixture");
+    assert.equal(payload.Data.accountId, "live-account-fixture");
     assert.equal(payload.Data.webhookUrl, "https://example.com/api/finik/test-webhook");
     assert.equal(payload.Amount, 10.25);
     assert.match(payload.RedirectUrl, /^https:\/\/example\.com\/admin\/payment-tests\?payment=/);
@@ -62,5 +60,5 @@ test("admin Finik checkout requires separate credentials and uses the Beta gatew
     orderId: "test-order", paymentId: "00000000-0000-4000-8000-000000000001",
     currency: "KGS", amountMinor: 1025, locale: "ru", expiresAt: 2000000000000,
   }), url);
-  assert.throws(() => provider.checkoutUrl("https://qr.finik.kg/#live-checkout"));
+  assert.throws(() => provider.checkoutUrl("https://beta.qr.finik.kg/#beta-checkout"));
 });

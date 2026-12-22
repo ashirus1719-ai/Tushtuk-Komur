@@ -5,7 +5,8 @@ import { finikAmountMinor } from "@/lib/payments/test-amount";
 
 export async function POST(request: Request) {
   try {
-    const notification = await readFinikNotification(request, process.env.FINIK_TEST_ACCOUNT_ID?.trim(), "beta");
+    const account = process.env.FINIK_ENV?.trim() === "prod" ? process.env.FINIK_ACCOUNT_ID?.trim() : undefined;
+    const notification = await readFinikNotification(request, account, "prod");
     if (notification.response) return notification.response;
     const { paymentId, transactionId } = notification;
     const amount = finikAmountMinor(notification.amount);
@@ -13,12 +14,12 @@ export async function POST(request: Request) {
 
     const [confirmed] = await sql`
       UPDATE finik_test_payments SET confirmed_at = now(), transaction_id = ${transactionId}
-      WHERE id = ${paymentId} AND amount_minor = ${amount} AND confirmed_at IS NULL
+      WHERE id = ${paymentId} AND production AND amount_minor = ${amount} AND confirmed_at IS NULL
       RETURNING id
     `;
     if (confirmed) return NextResponse.json({ success: true });
 
-    const [payment] = await sql`SELECT amount_minor, transaction_id FROM finik_test_payments WHERE id = ${paymentId}`;
+    const [payment] = await sql`SELECT amount_minor, transaction_id FROM finik_test_payments WHERE id = ${paymentId} AND production`;
     if (!payment) return NextResponse.json({ error: "paymentNotFound" }, { status: 404 });
     if (payment.amount_minor !== amount) return NextResponse.json({ error: "amountMismatch" }, { status: 400 });
     if (payment.transaction_id === transactionId) return NextResponse.json({ success: true, duplicate: true });

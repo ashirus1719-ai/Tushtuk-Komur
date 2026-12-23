@@ -3,7 +3,11 @@ import { Mountain } from "lucide-react";
 import { homePaths, messages, type Locale } from "@/lib/i18n";
 import LanguageSelect from "./LanguageSelect";
 
-export default function SiteHeader({ locale, publicId }: { locale: Locale; publicId?: string }) {
+export default function SiteHeader({ locale, publicId, languagePaths }: {
+  locale: Locale;
+  publicId?: string;
+  languagePaths?: Readonly<Record<Locale, string>>;
+}) {
   const copy = messages[locale];
   const home = homePaths[locale];
   return (
@@ -18,7 +22,7 @@ export default function SiteHeader({ locale, publicId }: { locale: Locale; publi
           <Link href={`${home}#export`}>{copy.exportLink}</Link>
         </nav>
         <div className="header-actions">
-          <LanguageSelect locale={locale} publicId={publicId} />
+          <LanguageSelect locale={locale} publicId={publicId} paths={languagePaths} />
           <Link href={`${home}#order`} className="site-button site-button-outline header-order">{copy.order}</Link>
         </div>
       </div>

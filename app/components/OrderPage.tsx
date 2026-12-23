@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import SiteHeader from "./SiteHeader";
+import LegalLinks from "./LegalLinks";
 import PayPanel from "./PayPanel";
 import MoneyAmount from "./MoneyAmount";
 import { loadLabels } from "@/lib/catalog-store";
@@ -111,6 +112,7 @@ async function OrderDetails({ params, locale }: OrderProps) {
             <PayPanel publicId={publicId} locale={locale} />
           )}
         </section>
+        <LegalLinks locale={locale} newTab />
       </main>
     </>
   );

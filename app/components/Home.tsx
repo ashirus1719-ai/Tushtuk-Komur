@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Mountain } from "lucide-react";
 import SiteHeader from "./SiteHeader";
+import LegalLinks from "./LegalLinks";
 import OrderForm from "./OrderForm";
 import MoneyAmount from "./MoneyAmount";
 import { findDestination, type Assay } from "@/lib/catalog";
@@ -177,6 +178,7 @@ export default async function Home({ locale }: { locale: Locale }) {
               {address && <span>{address}</span>}
             </p>
           )}
+          <LegalLinks locale={locale} />
         </div>
       </footer>
     </>

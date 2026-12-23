@@ -20,12 +20,43 @@ export const merchantDetails = {
   email: "svr_0710@mail.ru",
 } as const;
 
-export const legalSections = ["seller", "offer", "privacy", "refunds"] as const;
+export const legalSections = ["seller", "bank", "offer", "privacy", "refunds"] as const;
+
+export const bankTransferDetails = {
+  beneficiary: "Токонова Тажигул Патикиллаевна",
+  beneficiaryAccount: "1130230001489052",
+  kgs: { bic: "113019" },
+  usd: {
+    bank: "KOMPANION BANK CJSC",
+    swift: "KOMPKG22",
+    correspondentAccount: "20804840500010100030",
+    intermediaryBank: 'OJSC "BANK ESKHATA"',
+    intermediarySwift: "EJSATJ22",
+    correspondentBank: "HALYK SAVINGS BANK OF KAZAKHSTAN",
+    correspondentSwift: "HSBKKZKX",
+  },
+} as const;
 
 export const legalCopy = {
   ru: {
     title: "Документы и реквизиты",
     seller: "Реквизиты и контакты",
+    bank: "Банковские реквизиты",
+    bankIntro: "Перед банковским переводом согласуйте сумму и валюту с продавцом.",
+    kgsTransfer: "Перевод в сомах (KGS)",
+    usdTransfer: "Перевод в долларах США (USD)",
+    beneficiary: "Получатель",
+    beneficiaryAccount: "Счёт получателя",
+    beneficiaryBank: "Банк получателя",
+    bankAddress: "Адрес банка",
+    kgsBank: "ЗАО «Банк Компаньон», филиал «Ош-Датка»",
+    kgsBankAddress: "723506, Кыргызская Республика, г. Ош, пр. Масалиева, б/н",
+    usdBankAddress: "Кыргызская Республика, г. Бишкек, ул. Шота Руставели, 62",
+    bankSwift: "SWIFT банка получателя",
+    correspondentAccount: "Корреспондентский счёт банка получателя",
+    intermediaryBank: "Банк-посредник",
+    intermediaryCity: "Худжанд, Таджикистан",
+    onwardBank: "Банк в маршруте перевода",
     offer: "Публичная оферта",
     privacy: "Политика конфиденциальности",
     refunds: "Условия возврата средств",
@@ -56,6 +87,22 @@ export const legalCopy = {
   ky: {
     title: "Документтер жана реквизиттер",
     seller: "Реквизиттер жана байланыштар",
+    bank: "Банк реквизиттери",
+    bankIntro: "Банк аркылуу которуудан мурда сумманы жана валютаны сатуучу менен макулдашыңыз.",
+    kgsTransfer: "Сом менен которуу (KGS)",
+    usdTransfer: "АКШ доллары менен которуу (USD)",
+    beneficiary: "Алуучу",
+    beneficiaryAccount: "Алуучунун эсеби",
+    beneficiaryBank: "Алуучунун банкы",
+    bankAddress: "Банктын дареги",
+    kgsBank: "«Банк Компаньон» ЖАК, «Ош-Датка» филиалы",
+    kgsBankAddress: "723506, Кыргыз Республикасы, Ош шаары, Масалиев проспектиси, номерсиз",
+    usdBankAddress: "Кыргыз Республикасы, Бишкек шаары, Шота Руставели көчөсү, 62",
+    bankSwift: "Алуучунун банкынын SWIFT коду",
+    correspondentAccount: "Алуучунун банкынын корреспонденттик эсеби",
+    intermediaryBank: "Ортомчу банк",
+    intermediaryCity: "Хожент, Тажикстан",
+    onwardBank: "Которууга катышкан банк",
     offer: "Ачык оферта",
     privacy: "Купуялык саясаты",
     refunds: "Каражатты кайтаруу шарттары",

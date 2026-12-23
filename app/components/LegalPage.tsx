@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getSiteData } from "@/lib/catalog-store";
 import { messages, type Locale } from "@/lib/i18n";
-import { legalCopy, legalPaths, merchantDetails } from "@/lib/legal";
+import { bankTransferDetails, legalCopy, legalPaths, merchantDetails } from "@/lib/legal";
 import SiteHeader from "./SiteHeader";
 import LegalLinks from "./LegalLinks";
 
@@ -21,6 +21,34 @@ export default async function LegalPage({ locale }: { locale: Locale }) {
     [copy.registration, `№ ${merchantDetails.registrationNumber} · ${merchantDetails.registrationDate}`],
     [copy.legalAddress, merchantDetails.legalAddress[locale]],
     [copy.businessAddress, merchantDetails.businessAddress[locale]],
+  ];
+  const bank = bankTransferDetails;
+  const beneficiary = [
+    [copy.beneficiary, bank.beneficiary],
+    [copy.beneficiaryAccount, bank.beneficiaryAccount],
+  ];
+  const transfers = [
+    {
+      title: copy.kgsTransfer,
+      fields: [
+        ...beneficiary,
+        [copy.beneficiaryBank, copy.kgsBank],
+        ["БИК", bank.kgs.bic],
+        [copy.bankAddress, copy.kgsBankAddress],
+      ],
+    },
+    {
+      title: copy.usdTransfer,
+      fields: [
+        ...beneficiary,
+        [copy.beneficiaryBank, bank.usd.bank],
+        [copy.bankAddress, copy.usdBankAddress],
+        [copy.bankSwift, bank.usd.swift],
+        [copy.correspondentAccount, bank.usd.correspondentAccount],
+        [copy.intermediaryBank, `${bank.usd.intermediaryBank}, ${copy.intermediaryCity} · SWIFT ${bank.usd.intermediarySwift}`],
+        [copy.onwardBank, `${bank.usd.correspondentBank} · SWIFT ${bank.usd.correspondentSwift}`],
+      ],
+    },
   ];
 
   return (
@@ -56,6 +84,25 @@ export default async function LegalPage({ locale }: { locale: Locale }) {
                 </>
               )}
             </dl>
+          </section>
+          <section id="bank" className="space-y-4 py-6" aria-labelledby="bank-title">
+            <h2 id="bank-title" className="font-serif text-2xl">{copy.bank}</h2>
+            <p className="text-sm text-seam">{copy.bankIntro}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {transfers.map(({ title, fields }) => (
+                <section key={title} className="min-w-0 rounded-xl border border-rule bg-ash/50 p-4">
+                  <h3 className="font-semibold">{title}</h3>
+                  <dl className="mt-3 space-y-2.5 text-sm">
+                    {fields.map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-seam">{label}</dt>
+                        <dd className="wrap-anywhere tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
           </section>
           {(["offer", "privacy", "refunds"] as const).map((section) => (
             <section id={section} key={section} className="space-y-3 py-6" aria-labelledby={`${section}-title`}>

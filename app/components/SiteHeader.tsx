@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mountain } from "lucide-react";
+import { ClipboardList, Layers, Mountain, Truck } from "lucide-react";
 import { homePaths, messages, type Locale } from "@/lib/i18n";
 import LanguageSelect from "./LanguageSelect";
 
@@ -18,12 +18,21 @@ export default function SiteHeader({ locale, publicId, languagePaths }: {
           Түштүк көмүр
         </Link>
         <nav aria-label={copy.sections} className="header-nav">
-          <Link href={`${home}#fractions`}>{copy.catalogLink}</Link>
-          <Link href={`${home}#export`}>{copy.exportLink}</Link>
+          <Link href={`${home}#fractions`} aria-label={copy.catalogLink} title={copy.catalogLink}>
+            <Layers className="header-link-icon" aria-hidden="true" />
+            <span className="header-link-label">{copy.catalogLink}</span>
+          </Link>
+          <Link href={`${home}#export`} aria-label={copy.exportLink} title={copy.exportLink}>
+            <Truck className="header-link-icon" aria-hidden="true" />
+            <span className="header-link-label">{copy.exportLink}</span>
+          </Link>
         </nav>
         <div className="header-actions">
           <LanguageSelect locale={locale} publicId={publicId} paths={languagePaths} />
-          <Link href={`${home}#order`} className="site-button site-button-outline header-order">{copy.order}</Link>
+          <Link href={`${home}#order`} className="site-button site-button-outline header-order" aria-label={copy.order} title={copy.order}>
+            <ClipboardList className="header-link-icon" aria-hidden="true" />
+            <span className="header-link-label">{copy.order}</span>
+          </Link>
         </div>
       </div>
     </header>

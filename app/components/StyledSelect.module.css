@@ -32,15 +32,16 @@
 .trigger:disabled { opacity: .65; cursor: default; }
 
 .value {
+  display: var(--select-label-display, block);
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: var(--select-label-wrap, nowrap);
 }
 
 .trigger svg { flex: none; color: var(--green, var(--a-green)); }
-.arrow { margin-inline-start: .15rem; transition: transform .2s ease; }
+.arrow { display: var(--select-label-display, block); margin-inline-start: .15rem; transition: transform .2s ease; }
 .trigger[data-open] .arrow { transform: rotate(180deg); }
 
 .menu {

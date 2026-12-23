@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Mountain } from "lucide-react";
+import { ClipboardList, FlaskConical, Layers, Mountain, TrainFront, Truck } from "lucide-react";
 import SiteHeader from "./SiteHeader";
 import LegalLinks from "./LegalLinks";
 import OrderForm from "./OrderForm";
@@ -84,7 +84,10 @@ export default async function Home({ locale }: { locale: Locale }) {
 
         <section id="fractions" className="site-width content-section">
           <div className="catalog-heading">
-            <h2 className="section-title">{site.texts.catalog}</h2>
+            <h2 className="section-title titled-section">
+              <Layers className="section-icon" aria-hidden="true" />
+              <span>{site.texts.catalog}</span>
+            </h2>
             {domestic && abroad && (
               <p className="mt-3 max-w-xl text-seam">{copy.catalogMinimums(domestic.minTons, abroad.minTons)}</p>
             )}
@@ -122,7 +125,10 @@ export default async function Home({ locale }: { locale: Locale }) {
           </ul>
           {site.primaryAssay && (
             <section className="sample-assay" aria-labelledby="sample-title">
-              <h3 id="sample-title">{copy.sampleTitle}</h3>
+              <h3 id="sample-title" className="titled-section">
+                <FlaskConical className="section-icon" aria-hidden="true" />
+                <span>{copy.sampleTitle}</span>
+              </h3>
               <p className="mt-1 text-sm text-seam">{site.texts.sampleDescription}</p>
               <SampleAssay assay={site.primaryAssay} locale={locale} />
             </section>
@@ -137,7 +143,10 @@ export default async function Home({ locale }: { locale: Locale }) {
               </div>
               <div className="site-width export-heading">
                 <div>
-                  <h2 className="section-title">{site.texts.exportTitle}</h2>
+                  <h2 className="section-title titled-section">
+                    <Truck className="section-icon" aria-hidden="true" />
+                    <span>{site.texts.exportTitle}</span>
+                  </h2>
                   <p>{site.texts.exportDescription}</p>
                 </div>
                 <Link href={`${home}?destination=${abroad.code}#order`} className="site-button site-button-primary">{copy.calculateExport}</Link>
@@ -146,7 +155,10 @@ export default async function Home({ locale }: { locale: Locale }) {
             <div className="site-width export-stations">
               {site.exportStations.length > 0 && (
                 <>
-                  <h3>{copy.stations}</h3>
+                  <h3 className="titled-section">
+                    <TrainFront className="section-icon" aria-hidden="true" />
+                    <span>{copy.stations}</span>
+                  </h3>
                   <ul>
                     {site.exportStations.map((station) => <li key={station}>{station}</li>)}
                   </ul>
@@ -159,7 +171,10 @@ export default async function Home({ locale }: { locale: Locale }) {
         )}
 
         <section id="order" className="site-width content-section">
-          <h2 className="section-title">{copy.placeOrder}</h2>
+          <h2 className="section-title titled-section">
+            <ClipboardList className="section-icon" aria-hidden="true" />
+            <span>{copy.placeOrder}</span>
+          </h2>
           <p className="mt-2 max-w-xl text-seam">{site.texts.formIntro}</p>
           <Suspense fallback={<p className="mt-8 text-seam">{copy.formLoading}</p>}>
             <OrderForm locale={locale} />

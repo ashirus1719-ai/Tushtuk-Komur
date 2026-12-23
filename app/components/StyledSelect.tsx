@@ -5,7 +5,7 @@ import { Check, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./StyledSelect.module.css";
 
-type Option = { value: string; label: string; lang?: string };
+type Option = { value: string; label: string; shortLabel?: string; lang?: string };
 
 type Props = {
   id?: string;
@@ -47,7 +47,7 @@ export default function StyledSelect({
               aria-invalid={invalid || undefined}
             >
               {leadingIcon}
-              <span className={styles.value} lang={selected?.lang}>{selected?.label ?? label}</span>
+              <span className={styles.value} lang={selected?.lang}>{selected?.shortLabel ?? selected?.label ?? label}</span>
               <ChevronDown className={styles.arrow} aria-hidden="true" size={16} strokeWidth={1.8} />
             </ListboxButton>
             <ListboxOptions

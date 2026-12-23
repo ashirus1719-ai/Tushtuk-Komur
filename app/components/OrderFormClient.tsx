@@ -112,8 +112,8 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
 
   return (
     <form onSubmit={submit} className="order-form">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="min-w-0">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+        <div className="order-choice">
           <label className="font-semibold" htmlFor={fractionId}>{copy.fraction}</label>
           <StyledSelect
             id={fractionId}
@@ -124,7 +124,7 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
             options={catalog.fractions.map((item) => ({ value: item.code, label: item.size }))}
           />
         </div>
-        <div className="min-w-0">
+        <div className="order-choice">
           <label className="font-semibold" htmlFor={destinationId}>{copy.destination}</label>
           <StyledSelect
             id={destinationId}
@@ -132,19 +132,19 @@ function Form({ initialCatalog, initialFraction, initialDestination, locale }: {
             wrapperClassName="order-select"
             value={destination.code}
             onValueChange={changeDestination}
-            options={catalog.destinations.map((item) => ({ value: item.code, label: `${item.name} — ${item.terms}` }))}
+            options={catalog.destinations.map((item) => ({ value: item.code, label: `${item.name} — ${item.terms}`, shortLabel: item.name }))}
           />
         </div>
-        <label className="block">
+        <label className="col-span-2 block min-w-0 sm:col-span-1">
           <span className="font-semibold">{copy.quantityInput}</span>
           <input className={field} type="number" inputMode="decimal" min={destination.minTons} step="0.01" value={tons} onChange={(e) => setTons(e.target.value)} required />
           <span className="mt-1 block text-sm text-seam">{copy.minimumTons(destination.minTons)}</span>
         </label>
-        <label className="block">
+        <label className="col-span-2 block min-w-0 sm:col-span-1">
           <span className="font-semibold">{copy.name}</span>
           <input className={field} type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} />
         </label>
-        <label className="block sm:col-span-2">
+        <label className="col-span-2 block min-w-0">
           <span className="font-semibold">{copy.phone}</span>
           <input
             className={field}

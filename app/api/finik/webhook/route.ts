@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { finikPaymentProviderId } from "@/lib/finik";
 import { readFinikNotification } from "@/lib/payments/finik-notification";
+import { deliverTelegramOrders, telegramOrdersConfig } from "@/lib/telegram-orders";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,13 +14,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "amountMismatch" }, { status: 400 });
     }
 
-    const [confirmed] = await sql`
+    const telegram = telegramOrdersConfig();
+    const markPaid = sql`
       UPDATE orders SET payment_status = 'paid', status = 'paid', payment_transaction_id = ${transactionId}
       WHERE payment_provider = ${finikPaymentProviderId} AND payment_id = ${paymentId} AND payment_status = 'pending'
         AND status = 'pending_payment' AND currency = 'KGS' AND total_kgs = ${paidAmount}
-      RETURNING id
+      RETURNING id::text AS id
     `;
-    if (confirmed) return NextResponse.json({ success: true });
+    const [confirmed] = telegram ? await sql`
+      WITH paid AS (${markPaid}), queued AS (
+        INSERT INTO telegram_order_notifications (order_id, chat_id)
+        SELECT paid.id::bigint, recipient.chat_id
+        FROM paid CROSS JOIN unnest(${telegram.chatIds}::text[]) AS recipient(chat_id)
+        ON CONFLICT (order_id, chat_id) DO NOTHING
+      )
+      SELECT id FROM paid
+    ` : await markPaid;
+    if (confirmed) {
+      if (telegram) after(async () => {
+        try {
+          await deliverTelegramOrders(telegram, confirmed.id);
+        } catch {
+          console.error("[TELEGRAM_ORDERS] Delivery worker failed");
+        }
+      });
+      return NextResponse.json({ success: true });
+    }
 
     const [order] = await sql`
       SELECT total_kgs, currency, payment_status, payment_transaction_id

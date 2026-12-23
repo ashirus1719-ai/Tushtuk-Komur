@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { readFinikNotification } from "@/lib/payments/finik-notification";
 import { finikAmountMinor } from "@/lib/payments/test-amount";
+import { deliverTelegramTestPayments, telegramOrdersConfig } from "@/lib/telegram-orders";
 
 export async function POST(request: Request) {
   try {
@@ -12,12 +13,34 @@ export async function POST(request: Request) {
     const amount = finikAmountMinor(notification.amount);
     if (amount === null) return NextResponse.json({ error: "amountMismatch" }, { status: 400 });
 
-    const [confirmed] = await sql`
+    const telegram = telegramOrdersConfig();
+    const markPaid = sql`
       UPDATE finik_test_payments SET confirmed_at = now(), transaction_id = ${transactionId}
       WHERE id = ${paymentId} AND production AND amount_minor = ${amount} AND confirmed_at IS NULL
       RETURNING id
     `;
-    if (confirmed) return NextResponse.json({ success: true });
+    const [confirmed] = telegram ? await sql`
+      WITH paid AS (${markPaid}), queued AS (
+        INSERT INTO telegram_test_payment_notifications (payment_id, chat_id)
+        SELECT paid.id, recipient.chat_id
+        FROM paid JOIN finik_test_payments payment ON payment.id = paid.id
+        CROSS JOIN unnest(${telegram.chatIds}::text[]) AS recipient(chat_id)
+        WHERE payment.order_details IS NOT NULL
+        ON CONFLICT (payment_id, chat_id) DO NOTHING
+        RETURNING payment_id
+      )
+      SELECT paid.id, EXISTS(SELECT 1 FROM queued) AS notify FROM paid
+    ` : await markPaid;
+    if (confirmed) {
+      if (telegram && confirmed.notify) after(async () => {
+        try {
+          await deliverTelegramTestPayments(telegram, paymentId);
+        } catch {
+          console.error("[TELEGRAM_TEST_PAYMENTS] Delivery worker failed");
+        }
+      });
+      return NextResponse.json({ success: true });
+    }
 
     const [payment] = await sql`SELECT amount_minor, transaction_id FROM finik_test_payments WHERE id = ${paymentId} AND production`;
     if (!payment) return NextResponse.json({ error: "paymentNotFound" }, { status: 404 });

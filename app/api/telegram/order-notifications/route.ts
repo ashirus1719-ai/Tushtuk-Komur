@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { deliverTelegramOrders, telegramOrdersConfig } from "@/lib/telegram-orders";
+import { deliverTelegramOrders, deliverTelegramTestPayments, telegramOrdersConfig } from "@/lib/telegram-orders";
 
 export const maxDuration = 60;
 
@@ -15,7 +15,12 @@ export async function GET(request: Request) {
   const telegram = telegramOrdersConfig();
   if (!telegram) return NextResponse.json({ configured: false });
   try {
-    return NextResponse.json(await deliverTelegramOrders(telegram));
+    const [orders, testPayments] = await Promise.allSettled([
+      deliverTelegramOrders(telegram),
+      deliverTelegramTestPayments(telegram),
+    ]);
+    if (orders.status === "rejected" || testPayments.status === "rejected") throw new Error();
+    return NextResponse.json({ ...orders.value, testPayments: testPayments.value });
   } catch {
     console.error("[TELEGRAM_ORDERS] Retry worker failed");
     return NextResponse.json({ error: "Delivery failed" }, { status: 500 });
